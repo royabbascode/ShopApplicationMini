@@ -1,5 +1,6 @@
 using ShopApp.Application.Constants;
 using ShopApp.Application.Exceptions;
+using ShopApp.Application.Extensions;
 using ShopApp.Application.Interfaces;
 using ShopApp.Domain.Entities;
 
@@ -63,7 +64,7 @@ namespace ShopApp.Application.Services
             string term = text.Trim();
 
             List<Product> result = _context.Products
-                .Where(p => p.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
+                .Where(p => p.Name.ContainsIgnoreCase(term))
                 .ToList();
 
             if (result.Count == 0)
@@ -80,7 +81,7 @@ namespace ShopApp.Application.Services
             string name = categoryName.Trim();
 
             List<Product> result = _context.Products
-                .Where(p => string.Equals(p.Category.Name, name, StringComparison.OrdinalIgnoreCase))
+                .Where(p => p.Category.Name.EqualsIgnoreCase(name))
                 .ToList();
 
             if (result.Count == 0)
