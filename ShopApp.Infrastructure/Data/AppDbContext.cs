@@ -1,8 +1,9 @@
-﻿using ShopApp.Domain.Entities;
+﻿using ShopApp.Application.Interfaces;
+using ShopApp.Domain.Entities;
 
 namespace ShopApp.Infrastructure.Data
 {
-    public class AppDbContext
+    public class AppDbContext : IAppDbContext
     {
         private int _categoryIdCounter;
         private int _productIdCounter;
