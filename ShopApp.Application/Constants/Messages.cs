@@ -5,7 +5,8 @@
         public const string CategoryNotFound = "Id-si {0} olan kateqoriya tapılmadı.";
         public const string CategoryNameEmpty = "Kateqoriya adı boş ola bilməz.";
         public const string CategoryHasProducts = "Bu kateqoriyada {0} məhsul var. Əvvəlcə məhsulları silin və ya başqa kateqoriyaya keçirin.";
-        public const string NoCategories = "Hələ heç bir kateqoriya yoxdur.";
+        public const string SearchTextEmpty = "Axtarış mətni boş ola bilməz.";
+        public const string NoCategories ="Hələ heç bir kateqoriya yoxdur.";
         public const string NoCategorySearchResults = "Axtarışa uyğun kateqoriya tapılmadı.";
 
         public const string ProductNotFound = "Id-si {0} olan məhsul tapılmadı.";
