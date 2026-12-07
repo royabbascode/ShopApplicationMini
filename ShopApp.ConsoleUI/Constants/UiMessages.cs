@@ -2,7 +2,6 @@ namespace ShopApp.ConsoleUI.Constants
 {
     public static class UiMessages
     {
-        // Menu
         public const string MenuTitle = "===== SHOP APPLICATION =====";
         public const string MenuCategoriesHeader = "--- Kateqoriyalar ---";
         public const string MenuProductsHeader = "--- Məhsullar ---";
@@ -24,7 +23,6 @@ namespace ShopApp.ConsoleUI.Constants
         public const string MenuExit = "0.  Çıxış";
         public const string MenuChoicePrompt = "Seçiminiz (0-15): ";
 
-        // Prompts
         public const string PromptId = "Id daxil edin: ";
         public const string PromptCategoryName = "Kateqoriya adı: ";
         public const string PromptNewCategoryName = "Yeni kateqoriya adı: ";
@@ -36,17 +34,14 @@ namespace ShopApp.ConsoleUI.Constants
         public const string PromptCategoryNameFilter = "Kateqoriya adı (tam uyğunluq): ";
         public const string PromptContinue = "Davam etmək üçün Enter basın...";
 
-        // Input format errors
         public const string InvalidMenuChoice = "Yanlış seçim. 0 ilə 15 arasında ədəd daxil edin.";
         public const string InvalidInteger = "Yanlış format. Tam ədəd daxil edin.";
         public const string InvalidDecimal = "Yanlış format. Qiymət daxil edin (məsələn 12.5 və ya 12,5).";
 
-        // General
         public const string UnexpectedError = "Gözlənilməz xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.";
         public const string InputEnded = "Giriş bağlandı. Proqram sonlandırılır.";
         public const string Goodbye = "Sağ olun!";
 
-        // Display labels
         public const string LabelId = "Id";
         public const string LabelName = "Ad";
         public const string LabelCount = "Say";

@@ -5,9 +5,6 @@ namespace ShopApp.ConsoleUI.Helpers
 {
     public static class ConsoleInput
     {
-        /// <summary>
-        /// Reads a trimmed line. Empty input is returned as-is: validating it is the service's job.
-        /// </summary>
         public static string ReadString(string prompt)
         {
             Console.Write(prompt);
