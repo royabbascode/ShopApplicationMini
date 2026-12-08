@@ -1,4 +1,5 @@
 using ShopApp.Application.Constants;
+using ShopApp.Application.Exceptions;
 using ShopApp.Application.Interfaces;
 using ShopApp.ConsoleUI.Constants;
 using ShopApp.ConsoleUI.Extensions;
@@ -18,7 +19,9 @@ namespace ShopApp.ConsoleUI
 
         public void Create()
         {
-            string name = ConsoleInput.ReadString(UiMessages.PromptCategoryName);
+            string name = ConsoleInput.ReadValid(
+                () => ConsoleInput.ReadString(UiMessages.PromptCategoryName),
+                _service.ValidateName);
 
             Category category = _service.Create(name);
 
@@ -28,30 +31,67 @@ namespace ShopApp.ConsoleUI
 
         public void Update()
         {
-            int id = ConsoleInput.ReadInt(UiMessages.PromptId);
-            string name = ConsoleInput.ReadString(UiMessages.PromptNewCategoryName);
+            int id = ConsoleInput.ReadValid(
+                () => ConsoleInput.ReadInt(UiMessages.PromptId),
+                value => _service.GetById(value));
+
+            Category current = _service.GetById(id);
+            ConsoleOutput.Info(UiMessages.CurrentData);
+            ConsoleOutput.Info(current.ToDisplayString());
+            ConsoleOutput.Info(UiMessages.UpdateHint);
+
+            string? name = ConsoleInput.ReadValidOptionalText(
+                () => ConsoleInput.ReadOptionalString(UiMessages.UpdatePromptName),
+                _service.ValidateName);
+
+            if (name is null)
+            {
+                ConsoleOutput.Info(UiMessages.NothingChanged);
+                return;
+            }
 
             _service.Update(id, name);
 
             ConsoleOutput.Success(Messages.CategoryUpdated);
+            ConsoleOutput.Info(UiMessages.UpdatedList);
+            Print(_service.GetAll());
         }
 
         public void Delete()
         {
-            int id = ConsoleInput.ReadInt(UiMessages.PromptId);
+            ConsoleInput.RunWithRetry(() =>
+            {
+                int id = ConsoleInput.ReadInt(UiMessages.PromptId);
 
-            _service.Delete(id);
+                try
+                {
+                    _service.Delete(id);
+                    ConsoleOutput.Success(Messages.CategoryDeleted);
+                }
+                catch (CategoryHasProductsException ex)
+                {
+                    ConsoleOutput.Error(ex.Message);
 
-            ConsoleOutput.Success(Messages.CategoryDeleted);
+                    string question = string.Format(UiMessages.ConfirmCascadeDelete, ex.ProductCount);
+                    if (!ConsoleInput.Confirm(question))
+                        throw new InputCancelledException();
+
+                    _service.Delete(id, deleteProducts: true);
+                    ConsoleOutput.Success(string.Format(Messages.CategoryAndProductsDeleted, ex.ProductCount));
+                }
+            });
         }
 
         public void GetById()
         {
-            int id = ConsoleInput.ReadInt(UiMessages.PromptId);
+            ConsoleInput.RunWithRetry(() =>
+            {
+                int id = ConsoleInput.ReadInt(UiMessages.PromptId);
 
-            Category category = _service.GetById(id);
+                Category category = _service.GetById(id);
 
-            ConsoleOutput.Info(category.ToDisplayString());
+                ConsoleOutput.Info(category.ToDisplayString());
+            });
         }
 
         public void SortByName()
@@ -61,9 +101,12 @@ namespace ShopApp.ConsoleUI
 
         public void SearchByName()
         {
-            string text = ConsoleInput.ReadString(UiMessages.PromptSearchText);
+            ConsoleInput.RunWithRetry(() =>
+            {
+                string text = ConsoleInput.ReadString(UiMessages.PromptSearchText);
 
-            Print(_service.SearchByName(text));
+                Print(_service.SearchByName(text));
+            });
         }
 
         public void GetAll()
