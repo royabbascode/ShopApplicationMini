@@ -15,9 +15,41 @@ namespace ShopApp.Application.Services
             _context = context;
         }
 
+        public void EnsureCategoriesExist()
+        {
+            if (_context.Categories.Count == 0)
+                throw new BusinessRuleException(Messages.CreateCategoryFirst);
+        }
+
+        public void ValidateName(string name)
+        {
+            GetValidName(name);
+        }
+
+        public void ValidateCount(int count)
+        {
+            if (count < 0)
+                throw new ValidationException(Messages.ProductCountNegative);
+        }
+
+        public void ValidatePrice(decimal price)
+        {
+            if (price < 0)
+                throw new ValidationException(Messages.ProductPriceNegative);
+        }
+
+        public void ValidateCategoryId(int categoryId)
+        {
+            FindCategory(categoryId);
+        }
+
         public Product Create(string name, int count, decimal price, int categoryId)
         {
-            string validName = ValidateProductData(name, count, price);
+            EnsureCategoriesExist();
+
+            string validName = GetValidName(name);
+            ValidateCount(count);
+            ValidatePrice(price);
             Category category = FindCategory(categoryId);
 
             var product = new Product
@@ -33,16 +65,31 @@ namespace ShopApp.Application.Services
             return product;
         }
 
-        public void Update(int id, string name, int count, decimal price, int categoryId)
+        public void Update(int id, string? name, int? count, decimal? price, int? categoryId)
         {
-            string validName = ValidateProductData(name, count, price);
             Product product = FindById(id);
-            Category category = FindCategory(categoryId);
 
-            product.Name = validName;
-            product.Count = count;
-            product.Price = price;
-            product.Category = category;
+            string? validName = name is null ? null : GetValidName(name);
+
+            if (count.HasValue)
+                ValidateCount(count.Value);
+
+            if (price.HasValue)
+                ValidatePrice(price.Value);
+
+            Category? category = categoryId.HasValue ? FindCategory(categoryId.Value) : null;
+
+            if (validName is not null)
+                product.Name = validName;
+
+            if (count.HasValue)
+                product.Count = count.Value;
+
+            if (price.HasValue)
+                product.Price = price.Value;
+
+            if (category is not null)
+                product.Category = category;
         }
 
         public void Delete(int id)
@@ -59,9 +106,9 @@ namespace ShopApp.Application.Services
         public List<Product> SearchByName(string text)
         {
             if (string.IsNullOrWhiteSpace(text))
-                throw new ValidationException(Messages.SearchTextEmpty);
+                return GetAll();
 
-            string term = text.Trim();
+            string term = text.CollapseWhitespace();
 
             List<Product> result = _context.Products
                 .Where(p => p.Name.ContainsIgnoreCase(term))
@@ -75,10 +122,10 @@ namespace ShopApp.Application.Services
 
         public List<Product> FilterByCategoryName(string categoryName)
         {
-            if (string.IsNullOrWhiteSpace(categoryName))
-                throw new ValidationException(Messages.CategoryNameEmpty);
+            string name = categoryName.CollapseWhitespace();
 
-            string name = categoryName.Trim();
+            if (name.Length == 0)
+                throw new ValidationException(Messages.CategoryNameEmpty);
 
             List<Product> result = _context.Products
                 .Where(p => p.Category.Name.EqualsIgnoreCase(name))
@@ -130,18 +177,14 @@ namespace ShopApp.Application.Services
             return category;
         }
 
-        private static string ValidateProductData(string? name, int count, decimal price)
+        private static string GetValidName(string? name)
         {
-            if (string.IsNullOrWhiteSpace(name))
+            string normalized = name.CollapseWhitespace();
+
+            if (normalized.Length == 0)
                 throw new ValidationException(Messages.ProductNameEmpty);
 
-            if (count < 0)
-                throw new ValidationException(Messages.ProductCountNegative);
-
-            if (price < 0)
-                throw new ValidationException(Messages.ProductPriceNegative);
-
-            return name.Trim();
+            return normalized;
         }
     }
 }
