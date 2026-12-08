@@ -123,6 +123,9 @@ namespace ShopApp.Application.Services
             if (normalized.Length == 0)
                 throw new ValidationException(Messages.CategoryNameEmpty);
 
+            if (normalized.Length > Limits.MaxNameLength)
+                throw new ValidationException(string.Format(Messages.CategoryNameTooLong, Limits.MaxNameLength));
+
             if (normalized.Any(char.IsDigit))
                 throw new ValidationException(Messages.CategoryNameContainsDigit);
 
