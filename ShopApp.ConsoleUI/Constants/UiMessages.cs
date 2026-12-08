@@ -25,7 +25,6 @@ namespace ShopApp.ConsoleUI.Constants
 
         public const string PromptId = "Id daxil edin: ";
         public const string PromptCategoryName = "Kateqoriya adı: ";
-        public const string PromptNewCategoryName = "Yeni kateqoriya adı: ";
         public const string PromptProductName = "Məhsul adı: ";
         public const string PromptProductCount = "Məhsulun sayı: ";
         public const string PromptProductPrice = "Məhsulun qiyməti: ";
@@ -33,6 +32,19 @@ namespace ShopApp.ConsoleUI.Constants
         public const string PromptSearchText = "Axtarış mətni: ";
         public const string PromptCategoryNameFilter = "Kateqoriya adı (tam uyğunluq): ";
         public const string PromptContinue = "Davam etmək üçün Enter basın...";
+        public const string ConfirmCascadeDelete = "Kateqoriyanı silsəniz, içindəki {0} məhsul da silinəcək. Razısınızmı? (b - bəli, x - xeyr): ";
+        public const string InvalidConfirm = "Yalnız b (bəli) və ya x (xeyr) yazın.";
+        public const string UpdateHint = "Dəyişmək istəmədiyiniz sahədə sadəcə Enter basın.";
+        public const string UpdatePromptName = "Yeni ad (Enter - dəyişmə): ";
+        public const string UpdatePromptCount = "Yeni say (Enter - dəyişmə): ";
+        public const string UpdatePromptPrice = "Yeni qiymət (Enter - dəyişmə): ";
+        public const string UpdatePromptCategoryId = "Yeni kateqoriya Id (Enter - dəyişmə): ";
+        public const string NothingChanged = "Heç bir dəyişiklik edilmədi.";
+        public const string PromptRetry = "Yenidən cəhd edilsin? (Enter - bəli, x - dayandır): ";
+        public const string OperationCancelled = "Əməliyyat ləğv edildi.";
+        public const string CurrentData = "Hazırkı məlumat:";
+        public const string UpdatedList = "Yenilənmiş siyahı:";
+        public const string AvailableCategories = "Mövcud kateqoriyalar:";
 
         public const string InvalidMenuChoice = "Yanlış seçim. 0 ilə 15 arasında ədəd daxil edin.";
         public const string InvalidInteger = "Yanlış format. Tam ədəd daxil edin.";

@@ -1,4 +1,4 @@
-﻿using ShopApp.Application.Constants;
+using ShopApp.Application.Constants;
 using ShopApp.Application.Exceptions;
 using ShopApp.Application.Extensions;
 using ShopApp.Application.Interfaces;
@@ -15,6 +15,11 @@ namespace ShopApp.Application.Services
             _context = context;
         }
 
+        public void ValidateName(string name)
+        {
+            GetValidName(name);
+        }
+
         public Category Create(string name)
         {
             string validName = GetValidName(name);
@@ -29,21 +34,32 @@ namespace ShopApp.Application.Services
             return category;
         }
 
-        public void Update(int id, string name)
+        public void Update(int id, string? name)
         {
-            string validName = GetValidName(name);
             Category category = FindById(id);
 
-            category.Name = validName;
+            if (name is null)
+                return;
+
+            category.Name = GetValidName(name);
         }
 
-        public void Delete(int id)
+        public void Delete(int id, bool deleteProducts = false)
         {
             Category category = FindById(id);
 
-            int productCount = _context.Products.Count(p => p.Category.Id == id);
-            if (productCount > 0)
-                throw new BusinessRuleException(string.Format(Messages.CategoryHasProducts, productCount));
+            List<Product> products = _context.Products
+                .Where(p => p.Category.Id == id)
+                .ToList();
+
+            if (products.Count > 0)
+            {
+                if (!deleteProducts)
+                    throw new CategoryHasProductsException(products.Count);
+
+                foreach (Product product in products)
+                    _context.RemoveProduct(product);
+            }
 
             _context.RemoveCategory(category);
         }
@@ -68,9 +84,9 @@ namespace ShopApp.Application.Services
         public List<Category> SearchByName(string text)
         {
             if (string.IsNullOrWhiteSpace(text))
-                throw new ValidationException(Messages.SearchTextEmpty);
+                return GetAll();
 
-            string term = text.Trim();
+            string term = text.CollapseWhitespace();
 
             List<Category> result = _context.Categories
                 .Where(c => c.Name.ContainsIgnoreCase(term))
@@ -102,10 +118,15 @@ namespace ShopApp.Application.Services
 
         private static string GetValidName(string? name)
         {
-            if (string.IsNullOrWhiteSpace(name))
+            string normalized = name.CollapseWhitespace();
+
+            if (normalized.Length == 0)
                 throw new ValidationException(Messages.CategoryNameEmpty);
 
-            return name.Trim();
+            if (normalized.Any(char.IsDigit))
+                throw new ValidationException(Messages.CategoryNameContainsDigit);
+
+            return normalized;
         }
     }
 }

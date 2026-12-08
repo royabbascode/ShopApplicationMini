@@ -10,18 +10,34 @@ namespace ShopApp.ConsoleUI
     public class ProductActions
     {
         private readonly IProductService _service;
+        private readonly ICategoryService _categoryService;
 
-        public ProductActions(IProductService service)
+        public ProductActions(IProductService service, ICategoryService categoryService)
         {
             _service = service;
+            _categoryService = categoryService;
         }
 
         public void Create()
         {
-            string name = ConsoleInput.ReadString(UiMessages.PromptProductName);
-            int count = ConsoleInput.ReadInt(UiMessages.PromptProductCount);
-            decimal price = ConsoleInput.ReadDecimal(UiMessages.PromptProductPrice);
-            int categoryId = ConsoleInput.ReadInt(UiMessages.PromptCategoryId);
+            _service.EnsureCategoriesExist();
+            PrintAvailableCategories();
+
+            string name = ConsoleInput.ReadValid(
+                () => ConsoleInput.ReadString(UiMessages.PromptProductName),
+                _service.ValidateName);
+
+            int count = ConsoleInput.ReadValid(
+                () => ConsoleInput.ReadInt(UiMessages.PromptProductCount),
+                _service.ValidateCount);
+
+            decimal price = ConsoleInput.ReadValid(
+                () => ConsoleInput.ReadDecimal(UiMessages.PromptProductPrice),
+                _service.ValidatePrice);
+
+            int categoryId = ConsoleInput.ReadValid(
+                () => ConsoleInput.ReadInt(UiMessages.PromptCategoryId),
+                _service.ValidateCategoryId);
 
             Product product = _service.Create(name, count, price, categoryId);
 
@@ -31,47 +47,87 @@ namespace ShopApp.ConsoleUI
 
         public void Update()
         {
-            int id = ConsoleInput.ReadInt(UiMessages.PromptId);
-            string name = ConsoleInput.ReadString(UiMessages.PromptProductName);
-            int count = ConsoleInput.ReadInt(UiMessages.PromptProductCount);
-            decimal price = ConsoleInput.ReadDecimal(UiMessages.PromptProductPrice);
-            int categoryId = ConsoleInput.ReadInt(UiMessages.PromptCategoryId);
+            int id = ConsoleInput.ReadValid(
+                () => ConsoleInput.ReadInt(UiMessages.PromptId),
+                value => _service.GetById(value));
+
+            Product current = _service.GetById(id);
+            ConsoleOutput.Info(UiMessages.CurrentData);
+            ConsoleOutput.Info(current.ToDisplayString());
+            ConsoleOutput.Info(UiMessages.UpdateHint);
+
+            string? name = ConsoleInput.ReadValidOptionalText(
+                () => ConsoleInput.ReadOptionalString(UiMessages.UpdatePromptName),
+                _service.ValidateName);
+
+            int? count = ConsoleInput.ReadValidOptional(
+                () => ConsoleInput.ReadOptionalInt(UiMessages.UpdatePromptCount),
+                _service.ValidateCount);
+
+            decimal? price = ConsoleInput.ReadValidOptional(
+                () => ConsoleInput.ReadOptionalDecimal(UiMessages.UpdatePromptPrice),
+                _service.ValidatePrice);
+
+            PrintAvailableCategories();
+            int? categoryId = ConsoleInput.ReadValidOptional(
+                () => ConsoleInput.ReadOptionalInt(UiMessages.UpdatePromptCategoryId),
+                _service.ValidateCategoryId);
+
+            if (name is null && count is null && price is null && categoryId is null)
+            {
+                ConsoleOutput.Info(UiMessages.NothingChanged);
+                return;
+            }
 
             _service.Update(id, name, count, price, categoryId);
 
             ConsoleOutput.Success(Messages.ProductUpdated);
+            ConsoleOutput.Info(UiMessages.UpdatedList);
+            Print(_service.GetAll());
         }
 
         public void Delete()
         {
-            int id = ConsoleInput.ReadInt(UiMessages.PromptId);
+            ConsoleInput.RunWithRetry(() =>
+            {
+                int id = ConsoleInput.ReadInt(UiMessages.PromptId);
 
-            _service.Delete(id);
+                _service.Delete(id);
 
-            ConsoleOutput.Success(Messages.ProductDeleted);
+                ConsoleOutput.Success(Messages.ProductDeleted);
+            });
         }
 
         public void GetById()
         {
-            int id = ConsoleInput.ReadInt(UiMessages.PromptId);
+            ConsoleInput.RunWithRetry(() =>
+            {
+                int id = ConsoleInput.ReadInt(UiMessages.PromptId);
 
-            Product product = _service.GetById(id);
+                Product product = _service.GetById(id);
 
-            ConsoleOutput.Info(product.ToDisplayString());
+                ConsoleOutput.Info(product.ToDisplayString());
+            });
         }
 
         public void SearchByName()
         {
-            string text = ConsoleInput.ReadString(UiMessages.PromptSearchText);
+            ConsoleInput.RunWithRetry(() =>
+            {
+                string text = ConsoleInput.ReadString(UiMessages.PromptSearchText);
 
-            Print(_service.SearchByName(text));
+                Print(_service.SearchByName(text));
+            });
         }
 
         public void FilterByCategoryName()
         {
-            string categoryName = ConsoleInput.ReadString(UiMessages.PromptCategoryNameFilter);
+            ConsoleInput.RunWithRetry(() =>
+            {
+                string categoryName = ConsoleInput.ReadString(UiMessages.PromptCategoryNameFilter);
 
-            Print(_service.FilterByCategoryName(categoryName));
+                Print(_service.FilterByCategoryName(categoryName));
+            });
         }
 
         public void SortByPrice()
@@ -82,6 +138,14 @@ namespace ShopApp.ConsoleUI
         public void GetAll()
         {
             Print(_service.GetAll());
+        }
+
+        private void PrintAvailableCategories()
+        {
+            ConsoleOutput.Info(UiMessages.AvailableCategories);
+
+            foreach (Category category in _categoryService.GetAll())
+                ConsoleOutput.Info(category.ToDisplayString());
         }
 
         private static void Print(List<Product> products)

@@ -15,7 +15,7 @@ namespace ShopApp.ConsoleUI
         public Menu(ICategoryService categoryService, IProductService productService)
         {
             var categories = new CategoryActions(categoryService);
-            var products = new ProductActions(productService);
+            var products = new ProductActions(productService, categoryService);
 
             _actions = new Dictionary<int, Action>
             {
@@ -84,6 +84,10 @@ namespace ShopApp.ConsoleUI
             {
                 ConsoleOutput.Error(ex.Message);
             }
+            catch (InputCancelledException)
+            {
+                ConsoleOutput.Info(UiMessages.OperationCancelled);
+            }
             catch (InputEndedException)
             {
                 throw;
@@ -96,15 +100,8 @@ namespace ShopApp.ConsoleUI
 
         private static int ReadChoice()
         {
-            while (true)
-            {
-                string input = ConsoleInput.ReadString(UiMessages.MenuChoicePrompt);
-
-                if (int.TryParse(input, out int choice) && choice >= ExitChoice && choice <= MaxChoice)
-                    return choice;
-
-                ConsoleOutput.Error(UiMessages.InvalidMenuChoice);
-            }
+            return ConsoleInput.ReadIntInRange(
+                UiMessages.MenuChoicePrompt, ExitChoice, MaxChoice, UiMessages.InvalidMenuChoice);
         }
 
         private static void PrintMenu()
