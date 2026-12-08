@@ -36,6 +36,9 @@ namespace ShopApp.Application.Services
         {
             if (price < 0)
                 throw new ValidationException(Messages.ProductPriceNegative);
+
+            if (decimal.Round(price, Limits.MaxPriceDecimals) != price)
+                throw new ValidationException(string.Format(Messages.ProductPriceTooManyDecimals, Limits.MaxPriceDecimals));
         }
 
         public void ValidateCategoryId(int categoryId)
@@ -183,6 +186,9 @@ namespace ShopApp.Application.Services
 
             if (normalized.Length == 0)
                 throw new ValidationException(Messages.ProductNameEmpty);
+
+            if (normalized.Length > Limits.MaxNameLength)
+                throw new ValidationException(string.Format(Messages.ProductNameTooLong, Limits.MaxNameLength));
 
             return normalized;
         }
