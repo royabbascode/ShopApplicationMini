@@ -40,7 +40,8 @@ namespace ShopApp.ConsoleUI.Constants
         public const string UpdatePromptPrice = "Yeni qiymət (Enter - dəyişmə): ";
         public const string UpdatePromptCategoryId = "Yeni kateqoriya Id (Enter - dəyişmə): ";
         public const string NothingChanged = "Heç bir dəyişiklik edilmədi.";
-        public const string PromptRetry = "Yenidən cəhd edilsin? (Enter - bəli, x - dayandır): ";
+        public const string InvalidRetryAnswer = "Davam etmək üçün yalnız Enter, dayandırmaq üçün x basın.";
+        public const string PromptRetry ="Yenidən cəhd edilsin? (Enter - bəli, x - dayandır): ";
         public const string OperationCancelled = "Əməliyyat ləğv edildi.";
         public const string CurrentData = "Hazırkı məlumat:";
         public const string UpdatedList = "Yenilənmiş siyahı:";

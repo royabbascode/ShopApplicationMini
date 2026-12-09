@@ -108,6 +108,9 @@ namespace ShopApp.Application.Services
 
         private Category FindById(int id)
         {
+            if (id < 0)
+                throw new ValidationException(Messages.IdNegative);
+
             Category? category = _context.Categories.FirstOrDefault(c => c.Id == id);
 
             if (category is null)

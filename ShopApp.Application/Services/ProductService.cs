@@ -162,6 +162,9 @@ namespace ShopApp.Application.Services
 
         private Product FindById(int id)
         {
+            if (id < 0)
+                throw new ValidationException(Messages.IdNegative);
+
             Product? product = _context.Products.FirstOrDefault(p => p.Id == id);
 
             if (product is null)
@@ -172,6 +175,9 @@ namespace ShopApp.Application.Services
 
         private Category FindCategory(int categoryId)
         {
+            if (categoryId < 0)
+                throw new ValidationException(Messages.IdNegative);
+
             Category? category = _context.Categories.FirstOrDefault(c => c.Id == categoryId);
 
             if (category is null)

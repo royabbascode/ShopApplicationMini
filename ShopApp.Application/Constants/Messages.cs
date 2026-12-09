@@ -2,7 +2,8 @@
 {
     public static class Messages
     {
-        public const string CategoryNotFound = "Id-si {0} olan kateqoriya tapılmadı.";
+        public const string IdNegative = "Id mənfi ola bilməz.";
+        public const string CategoryNotFound ="Id-si {0} olan kateqoriya tapılmadı.";
         public const string CategoryNameEmpty = "Kateqoriya adı boş ola bilməz.";
         public const string CategoryNameContainsDigit = "Kateqoriya adında rəqəm ola bilməz.";
         public const string CategoryNameTooLong = "Kateqoriya adı maksimum {0} simvol ola bilər.";

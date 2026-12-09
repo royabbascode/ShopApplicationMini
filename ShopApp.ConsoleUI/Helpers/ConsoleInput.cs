@@ -247,12 +247,17 @@ namespace ShopApp.ConsoleUI.Helpers
 
         private static void ConfirmRetry()
         {
-            string answer = ReadString(UiMessages.PromptRetry);
-
-            if (answer.Equals("x", StringComparison.OrdinalIgnoreCase)
-                || answer.Equals("xeyr", StringComparison.OrdinalIgnoreCase))
+            while (true)
             {
-                throw new InputCancelledException();
+                string answer = ReadString(UiMessages.PromptRetry);
+
+                if (answer.Length == 0)
+                    return;
+
+                if (IsAnyOf(answer, "x", "xeyr"))
+                    throw new InputCancelledException();
+
+                ConsoleOutput.Error(UiMessages.InvalidRetryAnswer);
             }
         }
     }
